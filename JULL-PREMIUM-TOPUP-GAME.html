@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#39251f">
+<title>JULL STOREE — Aplikasi Premium • Top Up Game murah</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--accent:#ff8060;--gold:#ffc477;--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.15);--muted:#d8c7c1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif;color:#fff;min-height:100vh;background:#211a1c;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 10% 15%,#ad5039,transparent 38%),radial-gradient(circle at 95% 70%,#713b35,transparent 42%),linear-gradient(140deg,#542d27,#191820 75%)}
+.glow{position:fixed;width:260px;height:260px;border-radius:50%;background:#ff7855;filter:blur(115px);opacity:.2;top:20%;left:5%;z-index:-1;animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(130px,130px)}}
+.wrap{width:min(100% - 32px,1040px);margin:auto}
+header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1px}
+.brand-mark{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ff7655,#ffc477);color:#43251d;font-size:21px;box-shadow:0 8px 28px #ff806044}
+.brand small{display:block;color:#d9aaa0;font-size:9px;letter-spacing:3px;margin-top:4px}
+nav{display:flex;gap:25px;align-items:center}
+nav a{color:#f3e8e3;text-decoration:none;font-size:13px;opacity:.85}
+nav a:hover{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 19px;border:0;border-radius:14px;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 10px 28px #ff806033;cursor:pointer}
+.btn.secondary{background:var(--glass);border:1px solid var(--line);color:#fff;box-shadow:none}
+.hero{padding:75px 0 58px;text-align:center;max-width:760px;margin:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid #ffb18a55;border-radius:99px;background:#ff806018;color:#ffd0b6;font-size:11px;letter-spacing:1px}
+.dot{width:7px;height:7px;background:#71e0a1;border-radius:50%;box-shadow:0 0 12px #71e0a1}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.05;letter-spacing:-2px;margin:22px 0 17px}
+h1 span{background:linear-gradient(100deg,#ff8969,#ffd08b);background-clip:text;color:transparent}
+.hero p{max-width:580px;margin:auto;color:#e1cfca;line-height:1.8;font-size:15px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stats{display:flex;justify-content:center;gap:45px;margin-top:42px;flex-wrap:wrap}
+.stat strong{display:block;font-size:22px}.stat small{color:#cdbab4;font-size:11px}
+.section-head{text-align:center;margin:35px 0 25px}
+.eyebrow{color:#ffad8d;font-size:10px;letter-spacing:3px;font-weight:bold}
+h2{font-size:30px;margin:10px 0;color:#fff}
+.section-head p{color:#cdbab4;font-size:13px;line-height:1.7}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;padding-bottom:50px}
+.card{position:relative;padding:23px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.045));backdrop-filter:blur(18px);box-shadow:0 18px 50px #0002;transition:.25s}
+.card:hover{transform:translateY(-6px);border-color:#ffad8d88}
+.app-icon{width:66px;height:66px;border-radius:19px;display:grid;place-items:center;background:rgba(255,255,255,.94);box-shadow:0 9px 25px #ff806033;margin-bottom:18px;padding:12px}.app-icon img,.app-icon svg{width:100%;height:100%;object-fit:contain;display:block}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:#d2c1bc;font-size:12px;line-height:1.7;min-height:42px}
+.price{font-size:25px;font-weight:900;margin:20px 0 4px;color:#ffd08b}
+.price small{font-size:11px;color:#cdbab4;font-weight:normal}
+.features{list-style:none;margin:17px 0 20px;display:grid;gap:10px}
+.features li{font-size:12px;color:#e8dcd8}.features li:before{content:"✓";color:#ffb17f;font-weight:bold;margin-right:9px}
+.card .btn{width:100%}
+.popular{border-color:#ffad8d99;box-shadow:0 15px 55px #ff80601a}
+.tag{position:absolute;right:17px;top:17px;padding:6px 9px;border-radius:30px;background:#ffbd79;color:#43251d;font-size:9px;font-weight:900;letter-spacing:.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0 65px}
+.step{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--glass)}
+.step b{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#ff806025;color:#ffc08f;margin-bottom:14px}
+.step h3{font-size:14px;margin-bottom:8px}.step p{font-size:12px;color:#d2c1bc;line-height:1.7}
+.faq{max-width:720px;margin:0 auto 65px}
+details{padding:17px 2px;border-bottom:1px solid var(--line);color:#fff}
+summary{font-size:14px;font-weight:bold;cursor:pointer}
+details p{font-size:12px;line-height:1.8;color:#d2c1bc;padding-top:12px}
+.contact{padding:35px 24px;text-align:center;border:1px solid #ffad8d55;border-radius:25px;background:linear-gradient(120deg,#ff806018,#ffc4770b);margin-bottom:55px}
+.contact p{color:#d8c7c1;font-size:13px;margin:10px 0 20px}
+footer{padding:25px 0 35px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#bca9a3;font-size:11px}
+footer strong{color:#fff}
+@media(max-width:760px){nav{display:none}.products{grid-template-columns:1fr;max-width:460px;margin:auto}.card p{min-height:0}.steps{grid-template-columns:1fr}.hero{padding:60px 0 45px}.stats{gap:25px}.wrap{width:min(100% - 26px,1040px)}}
+
+.qris-section{padding:26px 0 60px}
+.qris-panel{display:grid;grid-template-columns:minmax(180px,.8fr) 1.2fr;gap:24px;align-items:center;padding:24px;border:1px solid rgba(255,255,255,.16);border-radius:26px;background:rgba(255,255,255,.075);backdrop-filter:blur(16px)}
+.qris-placeholder{min-height:250px;border:1px dashed rgba(255,255,255,.38);border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;gap:10px}
+.qris-mark{font-size:66px;line-height:1;color:#ffb16b}
+.qris-placeholder strong{font-size:16px}
+.qris-placeholder span{font-size:12px;color:var(--muted,#d7c3bf)}
+.qris-info h3{margin:0 0 12px}
+.qris-info ol{padding-left:21px;line-height:1.8;color:var(--muted,#e0ceca)}
+.qris-warning{font-size:13px;padding:12px 14px;border-radius:12px;background:rgba(255,128,96,.12);border:1px solid rgba(255,128,96,.24)}
+.qris-chat{display:inline-flex;margin-top:8px}
+.qris-live-img{display:none;width:100%;max-width:340px;max-height:360px;object-fit:contain;border-radius:14px;background:#fff;padding:8px}
+.qris-admin-tools{margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.13)}
+.qris-admin-tools summary{font-size:12px;color:#ffd0a1}
+.qris-admin-tools input{display:block;width:100%;margin:10px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:white}
+.qris-admin-tools button{border:0;border-radius:10px;padding:11px 14px;margin:5px 5px 5px 0;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;font-weight:bold}
+.qris-admin-status{font-size:12px;color:#e8dcd8;margin-top:8px;line-height:1.6}
+.floating-admin{position:fixed;right:18px;bottom:20px;z-index:50;border-radius:999px;padding:13px 18px;background:linear-gradient(100deg,#ff654e,#ffc06a);color:#351b18;font-weight:800;text-decoration:none;box-shadow:0 10px 30px #0005}
+@media(max-width:620px){.qris-panel{grid-template-columns:1fr;padding:17px}.qris-placeholder{min-height:210px}.floating-admin{right:12px;bottom:14px;padding:12px 15px}}
+
+
+.online-strip{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;padding:12px 16px;max-width:280px;border:1px solid #71e0a155;border-radius:999px;background:#71e0a111;color:#dfffea;font-size:12px}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#71e0a1;box-shadow:0 0 12px #71e0a1;flex:none}
+.dev-section{padding:22px 0 60px;scroll-margin-top:20px}
+.dev-panel{max-width:900px;margin:auto;padding:22px;border:1px solid var(--line);border-radius:23px;background:rgba(255,255,255,.075);backdrop-filter:blur(16px)}
+.dev-panel input,.dev-panel select,.dev-panel textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid var(--line);border-radius:10px;background:#211a1c;color:#fff}
+.dev-login-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dev-panel button{border:0;border-radius:10px;padding:11px 14px;margin:4px 5px 4px 0;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;font-weight:bold;cursor:pointer}
+.dev-status{font-size:12px;color:#e8dcd8;line-height:1.7;margin-top:8px}
+.dev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.dev-stat{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.14)}
+.dev-stat b{display:block;font-size:24px;color:#ffd08b}.dev-stat span{font-size:11px;color:#d2c1bc}
+.order-list{display:grid;gap:10px;margin-top:14px}
+.order-row{padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.13);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.order-row strong{color:#ffd08b}.order-row select{max-width:220px}
+@media(max-width:620px){.dev-login-grid{grid-template-columns:1fr}.dev-stats{grid-template-columns:repeat(3,1fr)}.dev-panel{padding:16px}}
+.game-section{padding:20px 0 58px}
+.game-panel{max-width:760px;margin:0 auto;padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.045));backdrop-filter:blur(16px)}
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.game-chip{padding:14px 10px;text-align:center;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.055)}
+.game-chip strong{display:block;font-size:13px;margin-top:9px}.game-chip img{display:block;width:72px;height:64px;object-fit:contain;margin:0 auto 8px;border-radius:13px;background:rgba(255,255,255,.96);padding:7px;box-shadow:0 5px 18px #0003;color:#211a1c;font-size:10px}.game-chip img:not([src]),.game-chip img[src=""]{visibility:hidden}.game-chip{min-width:0}.game-logo-fallback{width:64px;height:64px;margin:0 auto 8px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ff7655,#ffc477);color:#43251d;font-weight:900;font-size:16px;letter-spacing:1px;box-shadow:0 5px 18px #0003}
+.game-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.game-form label{display:block;font-size:12px;color:#f2dcd4;margin-bottom:7px}
+.game-form input,.game-form select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#211a1c;color:#fff;outline:none}
+.game-form .full{grid-column:1/-1}.game-form .btn{width:100%;margin-top:4px}
+.game-note{font-size:11px;color:#d2c1bc;line-height:1.7;margin-top:13px}
+@media(max-width:620px){.game-panel{padding:17px}.game-grid{grid-template-columns:repeat(2,1fr)}.game-form{grid-template-columns:1fr}.game-form .full{grid-column:auto}}
+
+
+.hidden{display:none!important}.account-section{padding:18px 0 28px}.account-box{max-width:760px;margin:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.075)}.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-box input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:white;margin:6px 0 12px}.account-box button{border:0;border-radius:10px;padding:11px 15px;margin:4px;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;font-weight:bold}.account-orders{display:grid;gap:10px;margin-top:14px}.customer-order{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0002;font-size:12px;line-height:1.8}.status-pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#ffffff18;color:#ffe0b5;font-weight:bold}.customer-order button{background:#b93636;color:white}.account-muted{color:var(--muted);font-size:12px;line-height:1.7}@media(max-width:620px){.account-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="glow"></div>
+<div class="wrap">
+<header>
+  <a class="brand" href="#" style="color:white;text-decoration:none">
+    <span class="brand-mark">✦</span><span>JULL STOREE small>APPS • DIGITAL • PREMIUM</small></span>
+  </a>
+  <nav><a href="#produk">Produk</a><a href="#topup">Top Up Game</a><a href="#cara">Cara membeli</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#produk">Lihat aplikasi ↗</a>
+</header>
+
+<main>
+<section class="hero">
+  <span class="pill"><i class="dot"></i> TOKO APLIKASI PREMIUM</span>
+  <h1>Upgrade pengalaman<br>digital jadi <span>lebih premium.</span></h1>
+  <p>Temukan aplikasi premium pilihan dengan proses pemesanan yang mudah, informasi yang jelas, dan bantuan admin saat kamu membutuhkan.</p>
+  <div class="hero-actions"><a class="btn" href="#produk">Jelajahi produk ✦</a><a class="btn secondary" href="#cara">Cara pemesanan</a></div>
+  <div class="stats">
+    <div class="stat"><strong>⚡</strong><small>Proses mudah</small></div>
+    <div class="stat"><strong>🔒</strong><small>Pemesanan aman</small></div>
+    <div class="stat"><strong>💬</strong><small>Bantuan admin</small></div>
+  </div>
+  <div class="online-strip" aria-live="polite"><span class="online-dot"></span><strong id="liveOnlineCount">Menghubungkan...</strong><span>pengunjung online</span></div>
+</section>
+
+<section class="account-section" id="akun">
+ <div class="account-box">
+  <div class="eyebrow">AKUN PELANGGAN</div><h2 style="margin:8px 0">Akun & Status Pembelian</h2>
+  <p class="account-muted">Buat akun atau login agar pesanan tersimpan khusus untuk akun kamu. Setiap pelanggan hanya bisa melihat dan membatalkan pesanan miliknya sendiri.</p>
+  <div id="customerAuthArea">
+   <div class="account-grid"><div><label>Email</label><input id="customerEmail" type="email" autocomplete="email" placeholder="Email kamu"></div><div><label>Password</label><input id="customerPassword" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"></div></div>
+   <button id="customerRegister" type="button">Buat Akun</button><button id="customerLogin" type="button">Login</button>
+  </div>
+  <div id="customerLoggedArea" class="hidden"><p id="customerWelcome" class="account-muted"></p><button id="customerLogout" type="button">Logout</button><h3 style="margin-top:15px">Riwayat Pembelian Saya</h3><div id="customerOrders" class="account-orders"><p class="account-muted">Login untuk melihat pesanan.</p></div></div>
+  <p id="customerAuthStatus" class="account-muted" role="status" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="produk">
+  <div class="section-head"><div class="eyebrow">PILIHAN TERBAIK</div><h2>Aplikasi Premium</h2><p>Pilih aplikasi favoritmu. Logo setiap aplikasi ditampilkan menggunakan ikon merek aslinya. Tanyakan harga dan paket terbaru kepada admin.</p></div>
+  <div class="products">
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Netflix"><rect width="64" height="64" rx="13" fill="#141414"/><path d="M17 9h10l10 31V9h10v46H37L27 24v31H17z" fill="#E50914"/></svg></div><h3>Netflix</h3>
+      <p>Film dan serial pilihan.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Netflix">Pesan sekarang →</a>
+    </article>
+    <article class="card popular">
+      <span class="tag">POPULER</span><div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Spotify"><circle cx="32" cy="32" r="30" fill="#1DB954"/><path d="M14 24c14-4 28-2 38 4M17 33c11-3 22-1 31 4M20 41c8-2 16-1 23 3" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg></div><h3>Spotify Premium</h3>
+      <p>Musik dan podcast tanpa batas.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Spotify Premium">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="YouTube"><rect x="5" y="13" width="54" height="38" rx="12" fill="#FF0033"/><path d="M27 22v20l17-10z" fill="#fff"/></svg></div><h3>YouTube Premium</h3>
+      <p>Video dan musik lebih nyaman.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="YouTube Premium">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Canva"><defs><linearGradient id="canvaLogoGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00C4CC"/><stop offset="1" stop-color="#7D2AE8"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#canvaLogoGrad)"/><text x="32" y="44" font-size="39" font-family="Arial,sans-serif" font-style="italic" font-weight="bold" text-anchor="middle" fill="#fff">C</text></svg></div><h3>Canva Pro</h3>
+      <p>Desain konten lebih kreatif.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Canva Pro">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="CapCut"><rect width="64" height="64" rx="14" fill="#080808"/><path d="M12 21h40L43 31l9 12H12l9-12zM15 17l34 30M15 47l34-30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></div><h3>CapCut Pro</h3>
+      <p>Edit video dengan fitur premium.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="CapCut Pro">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="ChatGPT"><rect width="64" height="64" rx="15" fill="#10A37F"/><g transform="translate(9 9)" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4a11 11 0 0 1 10 6l4 7a10 10 0 0 1-4 14l-7 4a10 10 0 0 1-15-8v-8A10 10 0 0 1 23 4z"/><path d="M23 4v12l10 6M11 28l10-6 12 6M15 8l8 8-1 12"/></g></svg></div><h3>ChatGPT Plus</h3>
+      <p>Asisten AI untuk produktivitas.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="ChatGPT Plus">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Telegram"><circle cx="32" cy="32" r="30" fill="#229ED9"/><path d="M13 30 49 16c3-1 5 1 4 4L47 48c-.5 3-2 4-5 2L30 41l-6 6c-1 1-2 1-2-1l1-10 22-20-27 17-9-3c-3-1-3-3 4-5z" fill="#fff"/></svg></div><h3>Telegram Premium</h3>
+      <p>Fitur ekstra untuk Telegram.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Telegram Premium">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Alight Motion">
+  <rect width="64" height="64" rx="13" fill="#080A18"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#00E5FF" stroke-width="3"/>
+  <path d="M32 13 49 45H15z" fill="none" stroke="#00E5FF" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 24 41 41H23z" fill="#00E5FF"/>
+</svg></div><h3>Alight Motion</h3>
+      <p>Edit video dengan efek dan animasi profesional.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Alight Motion">Pesan sekarang →</a>
+    </article>
+    <article class="card">
+      <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Disney Plus"><rect width="64" height="64" rx="13" fill="#080B2B"/><path d="M12 29c10-17 30-17 40 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><text x="32" y="43" font-size="13" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">Disney+</text></svg></div><h3>Disney+</h3>
+      <p>Film dan hiburan keluarga.</p>
+      <div class="price">Tanya Admin <small>/ harga terbaru</small></div>
+      <ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul>
+      <a class="btn order" href="#" data-product="Disney+">Pesan sekarang →</a>
+    </article>
+  </div>
+</section>
+
+<section id="topup" class="game-section">
+  <div class="section-head"><div class="eyebrow">ISI ULANG GAME FAVORIT</div><h2>Top Up Game</h2><p>Pilih game, masukkan data akun dan nominal. Admin akan mengonfirmasi harga serta ketersediaan sebelum pembayaran.</p></div>
+  <div class="game-panel">
+    <div class="game-grid">
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mobile_Legends_Logo.webp" alt="Logo Mobile Legends" loading="eager" referrerpolicy="no-referrer"><strong>Mobile Legends</strong></div>
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Freefirelogo.png" alt="Logo Free Fire" loading="eager" referrerpolicy="no-referrer"><strong>Free Fire</strong></div>
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/PUBG_Mobile_logo_-_new.png" alt="Logo PUBG Mobile" loading="eager" referrerpolicy="no-referrer"><strong>PUBG Mobile</strong></div>
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Genshin_Impact_wordmark.svg" alt="Logo Genshin Impact" loading="eager" referrerpolicy="no-referrer"><strong>Genshin Impact</strong></div>
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Roblox_%282025%29_%28App_Icon%29.svg" alt="Logo Roblox" loading="eager" referrerpolicy="no-referrer"><strong>Roblox</strong></div>
+      <div class="game-chip"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Valorant_logo.svg" alt="Logo Valorant" loading="eager" referrerpolicy="no-referrer"><strong>Valorant</strong></div>
+    </div>
+    <form id="gameTopupForm" class="game-form">
+      <div><label for="gameName">Pilih game</label><select id="gameName" required><option value="">-- Pilih game --</option><option>Mobile Legends</option><option>Free Fire</option><option>PUBG Mobile</option><option>Genshin Impact</option><option>Roblox</option><option>Valorant</option></select></div>
+      <div><label for="gameNominal">Pilih nominal / paket</label><select id="gameNominal" required><option value="">-- Pilih nominal --</option><option>Nominal kecil (tanya admin)</option><option>Nominal sedang (tanya admin)</option><option>Nominal besar (tanya admin)</option><option>Paket / item khusus (tanya admin)</option></select></div>
+      <div><label for="gamePlayerId">User ID / Player ID</label><input id="gamePlayerId" type="text" placeholder="Masukkan ID pemain" required></div>
+      <div><label for="gameServer">Server / Zone ID (jika ada)</label><input id="gameServer" type="text" placeholder="Contoh: 1234 (opsional)"></div>
+      <div class="full"><button class="btn" type="submit">Pesan Top Up via WhatsApp ↗</button></div>
+    </form>
+    <p id="gameServerStatus" class="game-note" role="status" aria-live="polite"></p>
+    <p class="game-note">Pastikan User ID dan Server ID benar. Jangan berikan password atau kode OTP akun game kepada siapa pun. Harga final akan dikonfirmasi oleh admin.</p>
+  </div>
+</section>
+
+<section id="cara">
+  <div class="section-head"><div class="eyebrow">SIMPLE & PRAKTIS</div><h2>Cara Pemesanan</h2><p>Hanya tiga langkah untuk mulai memesan.</p></div>
+  <div class="steps">
+    <div class="step"><b>01</b><h3>Pilih aplikasi</h3><p>Tentukan produk dan paket yang ingin kamu pesan.</p></div>
+    <div class="step"><b>02</b><h3>Hubungi admin</h3><p>Tekan tombol pesan, lalu konfirmasi detail dan ketersediaan paket.</p></div>
+    <div class="step"><b>03</b><h3>Selesaikan pesanan</h3><p>Ikuti instruksi admin. Periksa detail akun dan ketentuan sebelum membayar.</p></div>
+  </div>
+</section>
+
+
+<section id="qris" class="qris-section">
+  <div class="section-head">
+    <div class="eyebrow">PEMBAYARAN MUDAH</div>
+    <h2>Bayar dengan QRIS</h2>
+    <p>Scan kode QRIS resmi setelah admin mengonfirmasi pesanan dan total pembayaran.</p>
+  </div>
+  <div class="qris-panel">
+    <div class="qris-placeholder" id="qrisDisplay">
+      <img id="qrisLiveImage" class="qris-live-img" alt="QRIS pembayaran JULL PREMIUM">
+      <div id="qrisEmptyState">
+        <div class="qris-mark">▦</div>
+        <strong>QRIS JULL PREMIUM</strong>
+        <span>QRIS akan muncul otomatis setelah admin menyiapkan kode pembayaran</span>
+      </div>
+    </div>
+    <div class="qris-info">
+      <div id="selectedOrder" class="qris-warning" style="margin-bottom:14px;display:none">
+        <strong>Pesanan dipilih:</strong> <span id="selectedProductName"></span>
+        <div style="margin-top:6px">Silakan cek total pembayaran sebelum scan QRIS.</div>
+      </div>
+      <h3>Petunjuk pembayaran</h3>
+      <ol>
+        <li>Pilih aplikasi dan chat admin untuk konfirmasi pesanan.</li>
+        <li>Admin mengirim total pembayaran dan memastikan QRIS aktif.</li>
+        <li>Scan QRIS resmi, periksa nama merchant sebelum membayar.</li>
+        <li>Kirim bukti pembayaran kepada admin.</li>
+      </ol>
+      <p class="qris-warning">Jangan transfer sebelum nama merchant dan jumlah pembayaran cocok dengan konfirmasi admin.</p>
+      <a class="btn qris-chat" id="qrisAdminLink" href="#">Konfirmasi &amp; Minta QRIS ↗</a>
+</div>
+  </div>
+</section>
+
+<section id="faq" class="faq">
+  <div class="section-head"><div class="eyebrow">BUTUH INFORMASI?</div><h2>Pertanyaan umum</h2></div>
+  <details><summary>Bagaimana cara membeli aplikasi?</summary><p>Pilih produk, tekan tombol Pesan Sekarang, lalu admin akan membantu menjelaskan paket dan proses pemesanan.</p></details>
+  <details><summary>Apakah harga di halaman ini tetap?</summary><p>Harga contoh pada halaman ini bisa kamu ubah sesuai daftar harga terbaru. Konfirmasi harga dan ketersediaan kepada admin sebelum pembayaran.</p></details>
+  <details><summary>Apakah semua aplikasi resmi?</summary><p>Pastikan admin mencantumkan sumber, metode aktivasi, durasi, perangkat yang didukung, serta ketentuan penggunaan. Jangan membeli akses yang melanggar aturan layanan aplikasi.</p></details>
+</section>
+
+<section class="contact">
+  <div class="eyebrow">ADA YANG INGIN DITANYAKAN?</div><h2>Konsultasi dengan admin</h2>
+  <p>Tanyakan ketersediaan produk, harga terbaru, dan detail paket sebelum melakukan pembayaran.</p>
+  <a class="btn" id="adminLink" href="#">Chat Admin WhatsApp ↗</a>
+</section>
+</main>
+<a class="floating-admin" id="floatingAdmin" href="#">Chat Admin</a>
+<footer><span>© <span id="year"></span> <strong>JULL PREMIUM</strong>. All rights reserved.</span><span>Digital store • Premium experience</span></footer>
+</div>
+<script>
+const ADMIN_WA = "6285783962049";
+const SUPABASE_URL = "https://qlohwdzlataocpgeycsg.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFsb2h3ZHpsYXRhb2NwZ2V5Y3NnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjExMzksImV4cCI6MjExMTMzNzEzOX0.W6kc-3kcdWg3vINRQAirWNT77-zWJtvFL8QajWSBkOk";
+// Inisialisasi koneksi Supabase (sebelumnya belum dibuat, sehingga status online terus menghubungkan).
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const QRIS_BUCKET = "jull-qris", QRIS_OBJECT = "qris-utama";
+document.getElementById("year").textContent = new Date().getFullYear();
+function waLink(message){return "https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message)}
+document.getElementById("adminLink").href=waLink("Halo Admin JULL PREMIUM, saya ingin bertanya tentang aplikasi premium.");
+document.getElementById("floatingAdmin").href=waLink("Halo Admin JULL PREMIUM, saya ingin bertanya.");
+let selectedProduct="";
+const authArea=document.getElementById('customerAuthArea'),loggedArea=document.getElementById('customerLoggedArea');
+const authStatus=document.getElementById('customerAuthStatus');
+function authMsg(t){authStatus.textContent=t;}
+function statusLabel(s,by){return ({pending:'Menunggu konfirmasi',processing:'Sedang diproses',completed:'Pesanan berhasil',cancelled:by==='user'?'Dibatalkan oleh user':by==='developer'?'Dibatalkan oleh developer':'Dibatalkan'})[s]||s;}
+function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function currentCustomer(){const {data:{session}}=await supabaseClient.auth.getSession();return session;}
+async function loadMyOrders(){
+ const session=await currentCustomer();if(!session)return;
+ const box=document.getElementById('customerOrders');box.innerHTML='<p class="account-muted">Memuat riwayat...</p>';
+ const {data,error}=await supabaseClient.from('store_orders').select('id,order_code,order_type,item_name,nominal,player_id,server_id,status,cancelled_by,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<p class="account-muted">Gagal memuat pesanan: '+escHtml(error.message)+'</p>';return;}
+ if(!data?.length){box.innerHTML='<p class="account-muted">Belum ada pembelian. Pesanan kamu akan muncul di sini.</p>';return;}
+ box.innerHTML=data.map(o=>`<article class="customer-order"><b>${escHtml(o.order_code)}</b> · ${escHtml(o.item_name)}<br>Jenis: ${o.order_type==='game'?'Top Up Game':'Aplikasi Premium'}${o.order_type==='game'?`<br>Nominal: ${escHtml(o.nominal)}<br>ID Pemain: ${escHtml(o.player_id)} · Server: ${escHtml(o.server_id||'-')}`:''}<br>Tanggal: ${escHtml(new Date(o.created_at).toLocaleString('id-ID'))}<br>Status: <span class="status-pill">${escHtml(statusLabel(o.status,o.cancelled_by))}</span>${o.status==='pending'?`<br><button type="button" data-cancel="${escHtml(o.id)}">Batalkan Pesanan</button>`:''}</article>`).join('');
+ box.querySelectorAll('[data-cancel]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Batalkan pesanan ini?'))return;btn.disabled=true;const {error}=await supabaseClient.from('store_orders').update({status:'cancelled',cancelled_by:'user'}).eq('id',btn.dataset.cancel).eq('user_id',session.user.id).eq('status','pending');if(error){authMsg('Gagal membatalkan: '+error.message);btn.disabled=false;return;}authMsg('Pesanan berhasil dibatalkan.');await loadMyOrders();}));
+}
+async function refreshCustomerAuth(){
+ if(!supabaseClient)return;const session=await currentCustomer();
+ authArea.classList.toggle('hidden',!!session);loggedArea.classList.toggle('hidden',!session);
+ if(session){document.getElementById('customerWelcome').textContent='Login sebagai '+session.user.email+'. Riwayat ini hanya milik akun kamu.';await loadMyOrders();}
+}
+document.getElementById('customerRegister').onclick=async()=>{const email=document.getElementById('customerEmail').value.trim(),password=document.getElementById('customerPassword').value;if(!email||password.length<6){authMsg('Masukkan email dan password minimal 6 karakter.');return;}authMsg('Membuat akun...');const {data,error}=await supabaseClient.auth.signUp({email,password});if(error){authMsg('Gagal membuat akun: '+error.message);return;}if(data.session){authMsg('Akun berhasil dibuat dan login.');await refreshCustomerAuth();}else authMsg('Akun dibuat. Periksa email untuk konfirmasi, lalu login.');};
+document.getElementById('customerLogin').onclick=async()=>{const email=document.getElementById('customerEmail').value.trim(),password=document.getElementById('customerPassword').value;if(!email||!password){authMsg('Masukkan email dan password.');return;}authMsg('Login...');const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){authMsg('Login gagal: '+error.message);return;}authMsg('Login berhasil.');await refreshCustomerAuth();};
+document.getElementById('customerLogout').onclick=async()=>{await supabaseClient.auth.signOut();authMsg('Kamu sudah logout.');await refreshCustomerAuth();};
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshCustomerAuth,0);});
+refreshCustomerAuth();
+async function createStoreOrder(payload){const session=await currentCustomer();if(!session){document.getElementById('akun').scrollIntoView({behavior:'smooth'});authMsg('Buat akun atau login terlebih dahulu sebelum memesan.');throw new Error('Silakan buat akun atau login terlebih dahulu.');}
+ const row={...payload,user_id:session.user.id,customer_email:session.user.email||null};const {data,error}=await supabaseClient.from('store_orders').insert(row).select('order_code').single();if(error)throw error;await loadMyOrders();return data.order_code;}
+function updateQrisAdminLink(){const message=selectedProduct?"Halo Admin JULL PREMIUM, saya ingin membayar pesanan: "+selectedProduct+". Mohon konfirmasi total pembayaran dan kirim QRIS resmi.":"Halo Admin JULL PREMIUM, mohon kirim QRIS resmi dan panduan pembayaran.";document.getElementById("qrisAdminLink").href=waLink(message);}
+updateQrisAdminLink();
+document.querySelectorAll('.order').forEach(button=>{button.href='#qris';button.addEventListener('click',async()=>{selectedProduct=button.dataset.product||'Aplikasi Premium';document.getElementById('selectedProductName').textContent=selectedProduct;document.getElementById('selectedOrder').style.display='block';updateQrisAdminLink();try{const code=await createStoreOrder({order_type:'app',item_name:selectedProduct,nominal:'Konfirmasi paket dengan admin',player_id:'-',server_id:null,status:'pending'});authMsg('Pesanan '+code+' berhasil dibuat. Pantau statusnya di riwayat pembelian.');document.getElementById('akun').scrollIntoView({behavior:'smooth'});}catch(e){authMsg(e.message||'Pesanan gagal dibuat.');}});});
+// QRIS hanya ditampilkan kepada pelanggan; pengelolaannya ada di file developer terpisah.
+async function loadLiveQris(){if(!supabaseClient)return;const img=document.getElementById('qrisLiveImage'),empty=document.getElementById('qrisEmptyState');const {data}=supabaseClient.storage.from(QRIS_BUCKET).getPublicUrl(QRIS_OBJECT);const url=data.publicUrl+'?v='+Date.now();const probe=new Image();probe.onload=()=>{img.src=url;img.style.display='block';empty.style.display='none';};probe.onerror=()=>{img.style.display='none';empty.style.display='block';};probe.src=url;}
+loadLiveQris();setInterval(loadLiveQris,20000);
+document.getElementById('gameTopupForm').addEventListener('submit',async function(event){event.preventDefault();const game=document.getElementById('gameName').value,nominal=document.getElementById('gameNominal').value,playerId=document.getElementById('gamePlayerId').value.trim(),server=document.getElementById('gameServer').value.trim(),statusEl=document.getElementById('gameServerStatus'),btn=this.querySelector('button[type="submit"]');if(!game||!nominal||!playerId)return;if(playerId.length>80||server.length>40){statusEl.textContent='ID pemain atau server terlalu panjang.';return;}btn.disabled=true;statusEl.textContent='Menyimpan pesanan...';try{const code=await createStoreOrder({order_type:'game',item_name:game,nominal,player_id:playerId,server_id:server||null,status:'pending'});statusEl.textContent='Pesanan '+code+' berhasil disimpan. Mengalihkan ke WhatsApp admin...';const msg=`Halo Admin JULL PREMIUM, saya ingin pesan top up game.
+Kode Pesanan: ${code}
+Game: ${game}
+Nominal: ${nominal}
+User/Player ID: ${playerId}
+Server/Zone ID: ${server||'Tidak ada'}
+Mohon konfirmasi harga dan metode pembayaran.`;window.location.href=waLink(msg);}catch(err){statusEl.textContent='Pesanan belum tersimpan: '+(err.message||'Periksa koneksi Supabase.');}finally{btn.disabled=false;}});
+// Pengunjung biasa masuk ke Presence channel; panel developer hanya memantau channel ini.
+if(supabaseClient){
+ const key=(crypto.randomUUID?crypto.randomUUID():"visitor-"+Math.random().toString(36).slice(2));
+ const channel=supabaseClient.channel("jull-premium-live-visitors",{config:{presence:{key}}});
+ const count=()=>{document.getElementById("liveOnlineCount").textContent=Object.keys(channel.presenceState()).length;};
+ channel.on("presence",{event:"sync"},count).subscribe(async status=>{
+  if(status==="SUBSCRIBED"){await channel.track({online_at:new Date().toISOString()});count();}
+  if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")document.getElementById("liveOnlineCount").textContent="Offline";
+ });
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")channel.track({online_at:new Date().toISOString()});
+  else channel.untrack();
+ });
+ window.addEventListener("pagehide",()=>{channel.untrack();});
+}
+</script>
+</body>
+</html>
