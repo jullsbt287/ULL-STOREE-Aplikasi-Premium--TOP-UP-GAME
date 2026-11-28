@@ -118,6 +118,10 @@ footer strong{color:#fff}
 
 .hidden{display:none!important}.account-section{padding:18px 0 28px}.account-box{max-width:760px;margin:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.075)}.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-box input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:white;margin:6px 0 12px}.account-box button{border:0;border-radius:10px;padding:11px 15px;margin:4px;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;font-weight:bold}.account-orders{display:grid;gap:10px;margin-top:14px}.customer-order{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0002;font-size:12px;line-height:1.8}.status-pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#ffffff18;color:#ffe0b5;font-weight:bold}.customer-order button{background:#b93636;color:white}.account-muted{color:var(--muted);font-size:12px;line-height:1.7}@media(max-width:620px){.account-grid{grid-template-columns:1fr}}
 
+.public-receipts{padding:18px 0 10px}.receipt-panel{max-width:900px;margin:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.075)}.receipt-list{display:grid;gap:9px;margin-top:14px}.receipt-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#0002;font-size:12px;line-height:1.7}.receipt-item b{color:#ffd08b}.receipt-meta{color:var(--muted);font-size:11px}.receipt-status{white-space:nowrap;padding:5px 9px;border-radius:30px;background:#ffffff18;color:#ffe0b5;font-weight:800;font-size:10px}.receipt-status.done{background:#71e0a122;color:#a9ffd0}.receipt-status.progress{background:#ffc47722;color:#ffd08b}@media(max-width:620px){.receipt-item{align-items:flex-start;flex-direction:column}.receipt-status{white-space:normal}}
+
+.server-notice{display:none;margin:18px auto 0;max-width:760px;padding:17px 19px;border-radius:17px;border:1px solid #ffffff30;background:#171318ef;text-align:left;box-shadow:0 12px 35px #0005}.server-notice.show{display:block}.server-notice strong{display:block;font-size:15px;margin-bottom:5px}.server-notice p{font-size:12px;line-height:1.65;color:#e6d9d5}.server-notice.online{border-color:#71e0a166}.server-notice.busy{border-color:#ffc47799}.server-notice.maintenance{border-color:#ffb16b99}.server-notice.offline{border-color:#ff686899}.server-notice .server-state{font-size:10px;letter-spacing:1.5px;font-weight:900;margin-bottom:7px;color:#ffc477}
+
 /* ===== Animasi: Lenis, Motion, GSAP ===== */
 html.lenis,html.lenis body{height:auto}
 html.lenis{scroll-behavior:auto}
@@ -152,7 +156,9 @@ html.lenis{scroll-behavior:auto}
     <div class="stat"><strong>💬</strong><small>Bantuan admin</small></div>
   </div>
   <div class="online-strip" aria-live="polite"><span class="online-dot"></span><strong id="liveOnlineCount">Menghubungkan...</strong><span>pengunjung online</span></div>
+  <div id="serverNotice" class="server-notice show" role="status" aria-live="polite"><span class="server-state" id="serverStateLabel">MEMERIKSA SERVER</span><strong id="serverNoticeTitle">Menghubungkan ke server...</strong><p id="serverNoticeMessage">Mohon tunggu sebentar.</p></div>
 </section>
+
 
 <section class="account-section" id="akun">
  <div class="account-box">
@@ -168,8 +174,9 @@ html.lenis{scroll-behavior:auto}
 </section>
 
 <section id="produk">
-  <div class="section-head"><div class="eyebrow">PILIHAN TERBAIK</div><h2>Aplikasi Premium</h2><p>Pilih aplikasi favoritmu. Logo setiap aplikasi ditampilkan menggunakan ikon merek aslinya. Tanyakan harga dan paket terbaru kepada admin.</p></div>
-  <div class="products">
+  <div class="section-head"><div class="eyebrow">PILIHAN TERBAIK</div><h2>Aplikasi Premium</h2><p>Pilih aplikasi favoritmu, lalu pilih paket dan harga yang tersedia. Paket diperbarui langsung dari panel developer.</p></div>
+  <p id="premiumAppsStatus" class="game-note" role="status" aria-live="polite" style="text-align:center;margin:-10px auto 18px"></p>
+  <div class="products" id="premiumProducts">
     <article class="card">
       <div class="app-icon"><svg viewBox="0 0 64 64" aria-label="Netflix"><rect width="64" height="64" rx="13" fill="#141414"/><path d="M17 9h10l10 31V9h10v46H37L27 24v31H17z" fill="#E50914"/></svg></div><h3>Netflix</h3>
       <p>Film dan serial pilihan.</p>
@@ -267,11 +274,23 @@ html.lenis{scroll-behavior:auto}
 </section>
 
 
+<div id="appPackageModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center;">
+ <div style="width:min(100%,430px);background:#211a1c;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0;color:#ffd08b">Pilih Paket Aplikasi</h3><button type="button" id="closeAppPackageModal" style="background:#ffffff18;color:#fff;border:0;border-radius:9px;padding:8px 12px">✕</button></div>
+  <p id="packageAppName" style="margin:12px 0;color:#fff;font-weight:bold"></p>
+  <label for="appPackageSelect" style="display:block;margin:10px 0 5px">Paket tersedia</label>
+  <select id="appPackageSelect" style="width:100%;padding:13px;border-radius:10px;background:#302528;color:#fff;border:1px solid #ffffff30"><option value="">Memuat paket...</option></select>
+  <p id="appPackageDescription" style="font-size:13px;line-height:1.6;color:#d8c7c1;margin:10px 0"></p>
+  <p id="appPackageStatus" style="font-size:12px;color:#ffd08b;min-height:18px"></p>
+  <button type="button" id="confirmAppPackage" style="width:100%;margin-top:8px">Pesan Paket Ini →</button>
+ </div>
+</div>
+
 <section id="qris" class="qris-section">
   <div class="section-head">
     <div class="eyebrow">PEMBAYARAN MUDAH</div>
     <h2>Bayar dengan QRIS</h2>
-    <p>Scan kode QRIS resmi setelah admin mengonfirmasi pesanan dan total pembayaran.</p>
+    <p>Gunakan QRIS toko yang sama untuk semua pesanan. Pembayaran diperiksa dan dikonfirmasi manual oleh developer.</p>
   </div>
   <div class="qris-panel">
     <div class="qris-placeholder" id="qrisDisplay">
@@ -279,25 +298,33 @@ html.lenis{scroll-behavior:auto}
       <div id="qrisEmptyState">
         <div class="qris-mark">▦</div>
         <strong>QRIS JULL STORE</strong>
-        <span>akan muncul otomatis setelah admin menyiapkan kode pembayaran</span>
+        <span>QRIS belum diunggah developer. Silakan hubungi admin.</span>
       </div>
     </div>
     <div class="qris-info">
       <div id="selectedOrder" class="qris-warning" style="margin-bottom:14px;display:none">
-        <strong>Pesanan dipilih:</strong> <span id="selectedProductName"></span>
-        <div style="margin-top:6px">Silakan cek total pembayaran sebelum scan QRIS.</div>
+        <strong>Detail pesanan:</strong> <span id="selectedProductName"></span>
+        <div style="margin-top:6px">Scan QRIS toko, masukkan nominal sesuai konfirmasi admin, lalu kirim bukti pembayaran. Status tidak berubah otomatis.</div>
       </div>
       <h3>Petunjuk pembayaran</h3>
       <ol>
-        <li>Pilih aplikasi dan chat admin untuk konfirmasi pesanan.</li>
-        <li>Admin mengirim total pembayaran dan memastikan QRIS aktif.</li>
-        <li>Scan QRIS resmi, periksa nama merchant sebelum membayar.</li>
-        <li>Kirim bukti pembayaran kepada admin.</li>
+        <li>Buat pesanan dan simpan kode pesanan.</li>
+        <li>Scan QRIS statis yang ditampilkan di halaman ini.</li>
+        <li>Masukkan nominal tepat sesuai instruksi admin dan periksa nama merchant.</li>
+        <li>Kirim bukti pembayaran beserta kode pesanan melalui WhatsApp admin.</li>
       </ol>
-      <p class="qris-warning">Jangan transfer sebelum nama merchant dan jumlah pembayaran cocok dengan konfirmasi admin.</p>
+      <p class="qris-warning">PENTING: QRIS ini statis (sama untuk semua pelanggan). Supabase hanya menyimpan pesanan; developer harus memeriksa mutasi/bukti pembayaran secara manual dan mengubah status pesanan di panel developer.</p>
       <a class="btn qris-chat" id="qrisAdminLink" href="#">Konfirmasi &amp; Minta QRIS ↗</a>
 </div>
   </div>
+</section>
+
+<section class="public-receipts" id="transaksi-terbaru">
+ <div class="receipt-panel">
+  <div class="eyebrow">RESI PEMBELIAN</div><h2 style="margin:8px 0">Transaksi Terbaru</h2>
+  <p class="account-muted">Resi pesanan pelanggan akan muncul di sini agar kamu bisa melihat transaksi dan statusnya.</p>
+  <div id="publicReceiptList" class="receipt-list" aria-live="polite"><p class="account-muted">Memuat resi pembelian...</p></div>
+ </div>
 </section>
 
 <section id="faq" class="faq">
@@ -323,32 +350,96 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // Inisialisasi koneksi Supabase (sebelumnya belum dibuat, sehingga status online terus menghubungkan).
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const QRIS_BUCKET = "jull-qris", QRIS_OBJECT = "qris-utama";
+const SERVER_CONTROL_TABLE='store_server_control';
+const SERVER_STATES={online:{label:'SERVER ONLINE',title:'Server sedang online',message:'Semua layanan toko tersedia. Kamu bisa melakukan pemesanan seperti biasa.',allow:true},busy:{label:'SERVER SIBUK',title:'Server sedang sibuk',message:'Transaksi sementara dinonaktifkan. Silakan coba lagi beberapa saat.',allow:false},maintenance:{label:'MAINTENANCE',title:'Server sedang maintenance',message:'Kami sedang melakukan pemeliharaan sistem. Transaksi belum dapat dilakukan.',allow:false},offline:{label:'SERVER OFFLINE',title:'Server sedang offline',message:'Layanan toko sementara tidak tersedia. Silakan kembali nanti.',allow:false}};
+let serverControl={status:'checking',message:''},serverControlReady=false;
+function applyServerControl(row){const status=SERVER_STATES[row?.status]?row.status:'offline';serverControl={status,message:row?.message||''};const cfg=SERVER_STATES[status],notice=document.getElementById('serverNotice');notice.className='server-notice show '+status;document.getElementById('serverStateLabel').textContent=cfg.label;document.getElementById('serverNoticeTitle').textContent=cfg.title;document.getElementById('serverNoticeMessage').textContent=serverControl.message||cfg.message;document.querySelectorAll('.order').forEach(b=>{b.disabled=!cfg.allow;b.style.opacity=cfg.allow?'':'0.48';b.title=cfg.allow?'':'Transaksi ditutup: '+cfg.title;});const submit=document.querySelector('#gameTopupForm button[type="submit"]');if(submit){submit.disabled=!cfg.allow;submit.title=cfg.allow?'':'Transaksi ditutup: '+cfg.title;}}
+async function refreshServerControl(){try{const {data,error}=await supabaseClient.from(SERVER_CONTROL_TABLE).select('status,message,updated_at').eq('id',1).maybeSingle();if(error||!data)throw error||new Error('Status server belum disiapkan di database.');applyServerControl(data);serverControlReady=true;}catch(e){applyServerControl({status:'offline',message:'Status server tidak dapat diverifikasi. Demi keamanan, transaksi dinonaktifkan sementara.'});serverControlReady=false;console.warn('Server control:',e.message);}}
+function startServerControl(){refreshServerControl();supabaseClient.channel('jull-store-server-control-public').on('postgres_changes',{event:'*',schema:'public',table:SERVER_CONTROL_TABLE},refreshServerControl).subscribe();setInterval(refreshServerControl,12000);}
+function transactionsAllowed(){return serverControlReady&&serverControl.status==='online';}
+startServerControl();
+
 document.getElementById("year").textContent = new Date().getFullYear();
 function scrollKe(id){const el=document.getElementById(id);if(window.jullLenis)window.jullLenis.scrollTo(el);else el.scrollIntoView({behavior:'smooth'});}
 function waLink(message){return "https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message)}
 document.getElementById("adminLink").href=waLink("Halo Admin JULL PREMIUM, saya ingin bertanya tentang aplikasi premium.");
 document.getElementById("floatingAdmin").href=waLink("Halo Admin JULL PREMIUM, saya ingin bertanya.");
-let selectedProduct="";
+let selectedProduct="",selectedOrderCode="";
+let selectedAppRow=null, selectedAppPackages=[];
 
+function escapeAppHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function safeAppImageUrl(value){try{const u=new URL(String(value||''));return /^https?:$/.test(u.protocol)?u.href:'';}catch(_){return '';}}
+function makePremiumAppCard(app){
+ const name=escapeAppHtml(app.display_name||app.app_key||'Aplikasi Premium');
+ const key=escapeAppHtml(app.app_key||'');
+ const desc=escapeAppHtml(app.description||'Paket aplikasi premium.');
+ const price=escapeAppHtml(app.price_text||'Tanya Admin / harga terbaru');
+ const image=safeAppImageUrl(app.image_url);
+ const logo=image?`<img src="${escapeAppHtml(image)}" alt="Logo ${name}" loading="lazy" onerror="this.remove()">`:`<span aria-hidden="true" style="font-size:24px;font-weight:900;color:#43251d">${escapeAppHtml((app.display_name||'APP').trim().slice(0,2).toUpperCase())}</span>`;
+ return `<article class="card" data-premium-app="${key}"><div class="app-icon">${logo}</div><h3>${name}</h3><p>${desc}</p><div class="price">${price}</div><ul class="features"><li>Konfirmasi paket dan durasi</li><li>Info ketersediaan sebelum bayar</li><li>Bantuan admin</li></ul><a class="btn order" href="#qris" data-product="${key}">Pesan sekarang →</a></article>`;
+}
 async function loadPremiumApps(){
- const {data,error}=await supabaseClient.from('premium_apps').select('app_key,display_name,price_text,description,image_url');
- if(error){console.warn('Data harga aplikasi belum dapat dimuat:',error.message);return;}
- (data||[]).forEach(app=>{
-  const orderBtn=[...document.querySelectorAll('.order')].find(el=>el.dataset.product===app.app_key);
-  if(!orderBtn)return;const card=orderBtn.closest('.card');if(!card)return;
-  const title=card.querySelector('h3'),desc=card.querySelector('p'),price=card.querySelector('.price');
-  if(title)title.textContent=app.display_name;
-  if(desc)desc.textContent=app.description;
-  if(price)price.textContent=app.price_text;
-  const logoBox=card.querySelector('.app-icon');
-  if(logoBox&&app.image_url){
-   let logo=logoBox.querySelector('img');
-   if(!logo){logo=document.createElement('img');logo.alt='Logo '+app.display_name;logo.loading='lazy';logoBox.replaceChildren(logo);}
-   logo.src=app.image_url;logo.alt='Logo '+app.display_name;
+ const status=document.getElementById('premiumAppsStatus');
+ if(status)status.textContent='Memuat aplikasi terbaru...';
+ const {data,error}=await supabaseClient.from('premium_apps').select('app_key,display_name,price_text,description,image_url').order('display_name');
+ if(error){console.warn('Data aplikasi premium belum dapat dimuat:',error.message);if(status)status.textContent='Daftar aplikasi online belum dapat dimuat. Periksa izin SELECT tabel premium_apps di Supabase.';return;}
+ const products=document.getElementById('premiumProducts');
+ const rows=data||[];
+ if(!products)return;
+ const existingKeys=new Set();
+ rows.forEach(app=>{
+  const orderBtn=[...products.querySelectorAll('.order')].find(el=>el.dataset.product===app.app_key);
+  if(orderBtn){
+   const card=orderBtn.closest('.card');if(!card)return;
+   existingKeys.add(app.app_key);
+   const title=card.querySelector('h3'),desc=card.querySelector('p'),price=card.querySelector('.price');
+   if(title)title.textContent=app.display_name||app.app_key;
+   if(desc)desc.textContent=app.description||'';
+   if(price)price.textContent=app.price_text||'Tanya Admin / harga terbaru';
+   const logoBox=card.querySelector('.app-icon'),image=safeAppImageUrl(app.image_url);
+   if(logoBox&&image){let logo=logoBox.querySelector('img');if(!logo){logo=document.createElement('img');logo.loading='lazy';logoBox.replaceChildren(logo);}logo.src=image;logo.alt='Logo '+(app.display_name||app.app_key);logo.onerror=()=>{logo.removeAttribute('src');};}
   }
  });
+ // Aplikasi yang baru dibuat dari panel developer ikut ditambahkan meskipun belum ada kartu bawaan.
+ rows.filter(app=>!existingKeys.has(app.app_key)).forEach(app=>products.insertAdjacentHTML('beforeend',makePremiumAppCard(app)));
+ if(status)status.textContent=rows.length?`${rows.length} aplikasi premium tersedia.`:'Belum ada aplikasi dari database. Produk bawaan tetap ditampilkan.';
 }
 
+
+async function loadPremiumAppPackages(appKey){
+ const status=document.getElementById('appPackageStatus'),select=document.getElementById('appPackageSelect');
+ select.innerHTML='<option value="">Memuat paket...</option>';status.textContent='';
+ const {data,error}=await supabaseClient.from('premium_app_packages').select('id,app_key,package_name,price_text,description,sort_order').eq('app_key',appKey).order('sort_order').order('package_name');
+ if(error){select.innerHTML='<option value="">Paket belum dapat dimuat</option>';status.textContent='Gagal memuat paket. Periksa SQL dan izin SELECT tabel premium_app_packages.';console.warn(error);return;}
+ selectedAppPackages=data||[];
+ if(!selectedAppPackages.length){select.innerHTML='<option value="">Belum ada paket untuk aplikasi ini</option>';status.textContent='Developer belum menambahkan paket harga untuk aplikasi ini.';document.getElementById('appPackageDescription').textContent='Silakan hubungi admin atau coba lagi nanti.';return;}
+ select.innerHTML='<option value="">-- Pilih paket --</option>'+selectedAppPackages.map((p,i)=>`<option value="${escapeAppHtml(p.id)}">${escapeAppHtml(p.package_name)} — ${escapeAppHtml(p.price_text)}</option>`).join('');
+ document.getElementById('appPackageDescription').textContent='Pilih durasi atau paket yang kamu inginkan.';
+}
+document.getElementById('appPackageSelect').addEventListener('change',()=>{const p=selectedAppPackages.find(x=>String(x.id)===document.getElementById('appPackageSelect').value);document.getElementById('appPackageDescription').textContent=p?(p.description||`${p.package_name} • ${p.price_text}`):'Pilih paket untuk melihat detail.';});
+document.getElementById('closeAppPackageModal').onclick=()=>{document.getElementById('appPackageModal').style.display='none';};
+document.getElementById('appPackageModal').addEventListener('click',e=>{if(e.target.id==='appPackageModal')e.currentTarget.style.display='none';});
+document.getElementById('confirmAppPackage').onclick=async()=>{
+ const pkg=selectedAppPackages.find(x=>String(x.id)===document.getElementById('appPackageSelect').value);
+ if(!selectedAppRow){return;}if(!pkg){document.getElementById('appPackageStatus').textContent='Pilih paket terlebih dahulu.';return;}
+ const btn=document.getElementById('confirmAppPackage');btn.disabled=true;
+ selectedProduct=selectedAppRow.display_name+' — '+pkg.package_name+' ('+pkg.price_text+')';
+ try{const code=await createStoreOrder({order_type:'app',item_name:selectedAppRow.display_name,nominal:pkg.package_name+' — '+pkg.price_text,player_id:'-',server_id:null,status:'pending'});selectedOrderCode=code;document.getElementById('selectedProductName').textContent=selectedProduct+' · Kode: '+code;document.getElementById('selectedOrder').style.display='block';updateQrisAdminLink();authMsg('Pesanan '+code+' berhasil dibuat. Scan QRIS di bawah setelah nominal dikonfirmasi admin.');document.getElementById('appPackageModal').style.display='none';scrollKe('qris');}
+ catch(e){authMsg(e.message||'Pesanan gagal dibuat.');}
+ finally{btn.disabled=false;}
+};
+
+const PUBLIC_RECEIPTS_VIEW='store_public_receipts';
+function publicStatusLabel(s){return ({pending:'Menunggu konfirmasi',processing:'Sedang diproses',completed:'Berhasil'})[s]||s;}
+async function loadPublicReceipts(){
+ const box=document.getElementById('publicReceiptList');if(!box)return;
+ const {data,error}=await supabaseClient.from(PUBLIC_RECEIPTS_VIEW).select('order_code,order_type,item_name,nominal,status,created_at').order('created_at',{ascending:false}).limit(12);
+ if(error){box.innerHTML='<p class="account-muted">Aktivitas transaksi belum tersedia. Developer perlu memasang SQL tampilan transaksi publik.</p>';console.warn('Public receipts:',error.message);return;}
+ if(!data?.length){box.innerHTML='<p class="account-muted">Belum ada transaksi terbaru.</p>';return;}
+ box.innerHTML=data.map(o=>{const st=o.status==='completed'?'done':o.status==='processing'?'progress':'';return `<article class="receipt-item"><div><b>${escHtml(o.order_code)}</b> · ${escHtml(o.item_name)}<div class="receipt-meta">${o.order_type==='game'?'Top Up Game':'Aplikasi Premium'}${o.nominal?' · '+escHtml(o.nominal):''} · ${escHtml(new Date(o.created_at).toLocaleString('id-ID'))}</div></div><span class="receipt-status ${st}">${escHtml(publicStatusLabel(o.status))}</span></article>`;}).join('');
+}
+loadPublicReceipts();setInterval(loadPublicReceipts,15000);
+supabaseClient.channel('jull-public-receipts-live').on('postgres_changes',{event:'*',schema:'public',table:'store_orders'},()=>loadPublicReceipts()).subscribe();
 const authArea=document.getElementById('customerAuthArea'),loggedArea=document.getElementById('customerLoggedArea');
 const authStatus=document.getElementById('customerAuthStatus');
 function authMsg(t){authStatus.textContent=t;}
@@ -361,7 +452,7 @@ async function loadMyOrders(){
  const {data,error}=await supabaseClient.from('store_orders').select('id,order_code,order_type,item_name,nominal,player_id,server_id,status,cancelled_by,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<p class="account-muted">Gagal memuat pesanan: '+escHtml(error.message)+'</p>';return;}
  if(!data?.length){box.innerHTML='<p class="account-muted">Belum ada pembelian. Pesanan kamu akan muncul di sini.</p>';return;}
- box.innerHTML=data.map(o=>`<article class="customer-order"><b>${escHtml(o.order_code)}</b> · ${escHtml(o.item_name)}<br>Jenis: ${o.order_type==='game'?'Top Up Game':'Aplikasi Premium'}${o.order_type==='game'?`<br>Nominal: ${escHtml(o.nominal)}<br>ID Pemain: ${escHtml(o.player_id)} · Server: ${escHtml(o.server_id||'-')}`:''}<br>Tanggal: ${escHtml(new Date(o.created_at).toLocaleString('id-ID'))}<br>Status: <span class="status-pill">${escHtml(statusLabel(o.status,o.cancelled_by))}</span>${o.status==='pending'?`<br><button type="button" data-cancel="${escHtml(o.id)}">Batalkan Pesanan</button>`:''}</article>`).join('');
+ box.innerHTML=data.map(o=>`<article class="customer-order"><b>${escHtml(o.order_code)}</b> · ${escHtml(o.item_name)}<br>Jenis: ${o.order_type==='game'?'Top Up Game':'Aplikasi Premium'}${o.nominal?`<br>Paket: ${escHtml(o.nominal)}`:''}${o.order_type==='game'?`<br>ID Pemain: ${escHtml(o.player_id)} · Server: ${escHtml(o.server_id||'-')}`:''}<br>Tanggal: ${escHtml(new Date(o.created_at).toLocaleString('id-ID'))}<br>Status: <span class="status-pill">${escHtml(statusLabel(o.status,o.cancelled_by))}</span>${o.status==='pending'?`<br><button type="button" data-cancel="${escHtml(o.id)}">Batalkan Pesanan</button>`:''}</article>`).join('');
  box.querySelectorAll('[data-cancel]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Batalkan pesanan ini?'))return;btn.disabled=true;const {error}=await supabaseClient.from('store_orders').update({status:'cancelled',cancelled_by:'user'}).eq('id',btn.dataset.cancel).eq('user_id',session.user.id).eq('status','pending');if(error){authMsg('Gagal membatalkan: '+error.message);btn.disabled=false;return;}authMsg('Pesanan berhasil dibatalkan.');await loadMyOrders();}));
 }
 async function refreshCustomerAuth(){
@@ -390,11 +481,14 @@ document.getElementById('customerLogout').onclick=async()=>{await supabaseClient
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshCustomerAuth,0);});
 refreshCustomerAuth();
 loadPremiumApps();
-async function createStoreOrder(payload){const session=await currentCustomer();if(!session){scrollKe('akun');authMsg('Buat akun atau login terlebih dahulu sebelum memesan.');throw new Error('Silakan buat akun atau login terlebih dahulu.');}
+// Sinkronkan daftar toko saat developer menambah atau mengubah aplikasi (jika Realtime tabel diaktifkan).
+supabaseClient.channel('jull-public-premium-apps').on('postgres_changes',{event:'*',schema:'public',table:'premium_apps'},()=>loadPremiumApps()).subscribe();
+supabaseClient.channel('jull-public-premium-app-packages').on('postgres_changes',{event:'*',schema:'public',table:'premium_app_packages'},()=>{if(selectedAppRow)loadPremiumAppPackages(selectedAppRow.app_key);}).subscribe();
+async function createStoreOrder(payload){await refreshServerControl();if(!transactionsAllowed())throw new Error('Transaksi tidak tersedia karena '+(SERVER_STATES[serverControl.status]?.title||'server belum online')+'. Silakan coba lagi nanti.');const session=await currentCustomer();if(!session){scrollKe('akun');authMsg('Buat akun atau login terlebih dahulu sebelum memesan.');throw new Error('Silakan buat akun atau login terlebih dahulu.');}
  const row={...payload,user_id:session.user.id,customer_email:session.user.email||null};const {data,error}=await supabaseClient.from('store_orders').insert(row).select('order_code').single();if(error)throw error;await loadMyOrders();return data.order_code;}
-function updateQrisAdminLink(){const message=selectedProduct?"Halo Admin JULL PREMIUM, saya ingin membayar pesanan: "+selectedProduct+". Mohon konfirmasi total pembayaran dan kirim QRIS resmi.":"Halo Admin JULL PREMIUM, mohon kirim QRIS resmi dan panduan pembayaran.";document.getElementById("qrisAdminLink").href=waLink(message);}
+function updateQrisAdminLink(){const message=selectedProduct?"Halo Admin JULL PREMIUM, saya ingin membayar pesanan: "+selectedProduct+". Kode pesanan: "+(selectedOrderCode||"belum tersedia")+". Mohon konfirmasi nominal pembayaran.":"Halo Admin JULL PREMIUM, mohon konfirmasi nominal dan panduan pembayaran QRIS.";document.getElementById("qrisAdminLink").href=waLink(message);}
 updateQrisAdminLink();
-document.querySelectorAll('.order').forEach(button=>{button.href='#qris';button.addEventListener('click',async()=>{selectedProduct=button.dataset.product||'Aplikasi Premium';document.getElementById('selectedProductName').textContent=selectedProduct;document.getElementById('selectedOrder').style.display='block';updateQrisAdminLink();try{const code=await createStoreOrder({order_type:'app',item_name:selectedProduct,nominal:'Konfirmasi paket dengan admin',player_id:'-',server_id:null,status:'pending'});authMsg('Pesanan '+code+' berhasil dibuat. Pantau statusnya di riwayat pembelian.');scrollKe('akun');}catch(e){authMsg(e.message||'Pesanan gagal dibuat.');}});});
+document.getElementById('premiumProducts').addEventListener('click',async event=>{const button=event.target.closest('.order');if(!button)return;event.preventDefault();if(!transactionsAllowed()){authMsg('Transaksi ditutup: '+(SERVER_STATES[serverControl.status]?.title||'server belum siap')+'. Silakan coba lagi nanti.');return;}const key=button.dataset.product||'';const {data,error}=await supabaseClient.from('premium_apps').select('app_key,display_name,price_text,description,image_url').eq('app_key',key).maybeSingle();if(error||!data){authMsg('Data aplikasi tidak ditemukan. Muat ulang halaman.');return;}selectedAppRow=data;document.getElementById('packageAppName').textContent=data.display_name;document.getElementById('appPackageModal').style.display='flex';await loadPremiumAppPackages(key);});
 // QRIS hanya ditampilkan kepada pelanggan; pengelolaannya ada di file developer terpisah.
 async function loadLiveQris(){if(!supabaseClient)return;const img=document.getElementById('qrisLiveImage'),empty=document.getElementById('qrisEmptyState');const {data}=supabaseClient.storage.from(QRIS_BUCKET).getPublicUrl(QRIS_OBJECT);const url=data.publicUrl+'?v='+Date.now();const probe=new Image();probe.onload=()=>{img.src=url;img.style.display='block';empty.style.display='none';};probe.onerror=()=>{img.style.display='none';empty.style.display='block';};probe.src=url;}
 loadLiveQris();setInterval(loadLiveQris,20000);
@@ -465,6 +559,7 @@ loadPublicGamePackages();
 
 document.getElementById('gameTopupForm').addEventListener('submit',async function(event){
  event.preventDefault();
+  await refreshServerControl();if(!transactionsAllowed()){document.getElementById('gameServerStatus').textContent='Transaksi ditutup: '+(SERVER_STATES[serverControl.status]?.title||'server belum siap')+'.';return;}
  const gameKey=document.getElementById('gameName').value,packageId=document.getElementById('gameNominal').value;
  const pack=publicGamePackages.find(x=>String(x.id)===packageId);
  const game=pack?.game_name||'',nominal=pack?`${pack.package_name} - ${pack.price_text}`:'';
@@ -475,16 +570,11 @@ document.getElementById('gameTopupForm').addEventListener('submit',async functio
  btn.disabled=true;statusEl.textContent='Menyimpan pesanan...';
  try{
   const code=await createStoreOrder({order_type:'game',item_name:game,nominal,player_id:playerId,server_id:server||null,status:'pending'});
-  statusEl.textContent='Pesanan '+code+' berhasil disimpan. Mengalihkan ke WhatsApp admin...';
-  const message=`Halo Admin JULL PREMIUM, saya ingin pesan top up game.
-Kode Pesanan: ${code}
-Game: ${game}
-Paket: ${pack.package_name}
-Harga: ${pack.price_text}
-User/Player ID: ${playerId}
-Server/Zone ID: ${server||'Tidak ada'}
-Mohon konfirmasi pembayaran.`;
-  window.location.href=waLink(message);
+  selectedProduct=game+' — '+pack.package_name+' ('+pack.price_text+')';selectedOrderCode=code;
+  document.getElementById('selectedProductName').textContent=selectedProduct+' · Kode: '+code;
+  document.getElementById('selectedOrder').style.display='block';updateQrisAdminLink();
+  statusEl.textContent='Pesanan '+code+' berhasil disimpan. Scan QRIS di bagian pembayaran setelah nominal dikonfirmasi admin.';
+  scrollKe('qris');
  }catch(err){statusEl.textContent='Pesanan belum tersimpan: '+(err.message||'Periksa koneksi Supabase.');}
  finally{btn.disabled=false;}
 });
